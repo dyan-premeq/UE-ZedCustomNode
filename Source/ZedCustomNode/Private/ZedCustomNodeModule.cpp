@@ -17,6 +17,7 @@ DEFINE_LOG_CATEGORY(LogZedCustomNode);
 void FZedCustomNodeModule::StartupModule()
 {
 	SyncManager = MakeUnique<FZedCustomNodeSyncManager>();
+	FZedCustomNodeSyncManager::CleanupLiveDirectory();
 
 	FPropertyEditorModule& PropertyModule = FModuleManager::LoadModuleChecked<FPropertyEditorModule>(TEXT("PropertyEditor"));
 	PropertyModule.RegisterCustomClassLayout(

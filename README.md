@@ -33,3 +33,4 @@ Edit Unreal Material **Custom Nodes** directly in **Zed** with full `clangd` HLS
 - When opening a brand-new project with **Live Sync**, no editor restart is required (changes write directly back to the Custom Node's `Code`).
 - When creating `Shaders/` for the very first time in a new project and referencing `/Project/*.ush` via `Include File Paths`, restart Unreal Editor once so UE registers the `/Project` virtual shader mount.
 - Built `Binaries/` are gitignored; run `Scripts/build_plugin.ps1` after cloning on another machine or upgrading the engine.
+- Temporary Live Sync files in `<Project>/.shader-lsp/live/*.ush` are automatically cleaned on Unreal Editor startup and shutdown, and `<Project>/.shader-lsp/.gitignore` (`*`) is created automatically so projects never accidentally commit generated LSP files.

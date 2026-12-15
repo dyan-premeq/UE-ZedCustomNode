@@ -69,6 +69,28 @@ void FZedCustomNodeSyncManager::Shutdown()
 	}
 	WatchedFiles.Empty();
 	WatchedDirectory.Empty();
+
+	CleanupLiveDirectory();
+}
+
+void FZedCustomNodeSyncManager::CleanupLiveDirectory()
+{
+	const FString LiveDir = GetLiveDirectory();
+	if (!FPaths::DirectoryExists(LiveDir))
+	{
+		return;
+	}
+
+	TArray<FString> StaleFiles;
+	IFileManager::Get().FindFiles(StaleFiles, *(LiveDir / TEXT("*.ush")), true, false);
+	for (const FString& FileName : StaleFiles)
+	{
+		const FString FullPath = LiveDir / FileName;
+		if (IFileManager::Get().Delete(*FullPath, false, true, true))
+		{
+			UE_LOG(LogZedCustomNode, Verbose, TEXT("Cleaned stale live sync file: %s"), *FullPath);
+		}
+	}
 }
 
 FString FZedCustomNodeSyncManager::GetLiveDirectory()
@@ -116,6 +138,12 @@ void FZedCustomNodeSyncManager::EnsureProjectShaderLspBootstrapped()
 	IFileManager::Get().MakeDirectory(*ShaderLspDir, true);
 	IFileManager::Get().MakeDirectory(*(EngineGenDir / TEXT("UniformBuffers")), true);
 	IFileManager::Get().MakeDirectory(*ProjectShadersDir, true);
+
+	const FString ShaderLspGitIgnore = ShaderLspDir / TEXT(".gitignore");
+	if (!FPaths::FileExists(ShaderLspGitIgnore))
+	{
+		FFileHelper::SaveStringToFile(TEXT("*\n"), *ShaderLspGitIgnore, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	}
 
 	if (TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("ZedCustomNode")))
 	{

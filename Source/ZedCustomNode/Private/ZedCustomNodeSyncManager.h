@@ -15,6 +15,9 @@ public:
 
 	void Shutdown();
 
+	/** Deletes stale *.ush files in <Project>/.shader-lsp/live/ (safe to call on startup and shutdown). */
+	static void CleanupLiveDirectory();
+
 	/** Exports CustomExpr->Code into .shader-lsp/live/*.ush, opens it in Zed, and syncs back on Ctrl+S. */
 	void OpenLiveSyncInZed(UMaterialExpressionCustom* CustomExpr);
 
