@@ -1,0 +1,24 @@
+[
+  {
+    "label": "UE: Recompile Changed Shaders",
+    "command": "python",
+    "args": [
+      "Tools/reload_ue_shaders.py"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "UE: Sync HLSL clangd & VFS",
+    "command": "python",
+    "args": [
+      "Tools/sync_zed_hlsl.py"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

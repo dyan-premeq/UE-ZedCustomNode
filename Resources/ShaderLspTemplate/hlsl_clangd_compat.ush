@@ -1,0 +1,93 @@
+#pragma once
+#define precise
+#define globallycoherent
+#define groupshared
+#define unorm
+#define snorm
+#define centroid
+#define nointerpolation
+#define noperspective
+#define sample
+
+// Clang 23 missing HLSL intrinsics
+void sincos(float x, out float s, out float c) { s = sin(x); c = cos(x); }
+void sincos(float2 x, out float2 s, out float2 c) { s = sin(x); c = cos(x); }
+void sincos(float3 x, out float3 s, out float3 c) { s = sin(x); c = cos(x); }
+void sincos(float4 x, out float4 s, out float4 c) { s = sin(x); c = cos(x); }
+
+// UE engine-injected DrawRectangleParameters CB
+struct _UE_DrawRectangleParameters
+{
+    float4 PosScaleBias;
+    float4 UVScaleBias;
+    float4 InvTargetSizeAndTextureSize;
+};
+static _UE_DrawRectangleParameters DrawRectangleParameters;
+
+struct _UE_SamplerState { uint _dummy; };
+#define SamplerState _UE_SamplerState
+#define SamplerComparisonState _UE_SamplerState
+
+struct _UE_Tex
+{
+    float4 Load(int3 Location) { return 0; }
+    float4 Load(int4 Location) { return 0; }
+    float4 Load(int2 Location) { return 0; }
+    float4 Sample(_UE_SamplerState S, float2 Location) { return 0; }
+    float4 Sample(_UE_SamplerState S, float3 Location) { return 0; }
+    float4 Sample(_UE_SamplerState S, float4 Location) { return 0; }
+    float4 Sample(_UE_SamplerState S, float Location) { return 0; }
+    float4 SampleLevel(_UE_SamplerState S, float2 Location, float LOD) { return 0; }
+    float4 SampleLevel(_UE_SamplerState S, float3 Location, float LOD) { return 0; }
+    float4 SampleLevel(_UE_SamplerState S, float4 Location, float LOD) { return 0; }
+    float4 SampleLevel(_UE_SamplerState S, float Location, float LOD) { return 0; }
+    float4 SampleBias(_UE_SamplerState S, float2 Location, float Bias) { return 0; }
+    float4 SampleBias(_UE_SamplerState S, float3 Location, float Bias) { return 0; }
+    float4 SampleBias(_UE_SamplerState S, float4 Location, float Bias) { return 0; }
+    float4 SampleGrad(_UE_SamplerState S, float2 Location, float2 DDX, float2 DDY) { return 0; }
+    float4 SampleGrad(_UE_SamplerState S, float3 Location, float3 DDX, float3 DDY) { return 0; }
+    float4 SampleGrad(_UE_SamplerState S, float3 Location, float2 DDX, float2 DDY) { return 0; }
+    float4 SampleGrad(_UE_SamplerState S, float4 Location, float3 DDX, float3 DDY) { return 0; }
+    float4 GatherRed(_UE_SamplerState S, float2 Location) { return 0; }
+    float4 GatherGreen(_UE_SamplerState S, float2 Location) { return 0; }
+    float4 GatherBlue(_UE_SamplerState S, float2 Location) { return 0; }
+    float4 GatherAlpha(_UE_SamplerState S, float2 Location) { return 0; }
+    float4 GatherRed(_UE_SamplerState S, float3 Location) { return 0; }
+    float4 GatherGreen(_UE_SamplerState S, float3 Location) { return 0; }
+    float4 GatherBlue(_UE_SamplerState S, float3 Location) { return 0; }
+    float4 GatherAlpha(_UE_SamplerState S, float3 Location) { return 0; }
+    float4 GatherRed(_UE_SamplerState S, float3 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherGreen(_UE_SamplerState S, float3 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherBlue(_UE_SamplerState S, float3 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherAlpha(_UE_SamplerState S, float3 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherRed(_UE_SamplerState S, float4 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherGreen(_UE_SamplerState S, float4 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherBlue(_UE_SamplerState S, float4 Location, out uint Status) { Status = 0; return 0; }
+    float4 GatherAlpha(_UE_SamplerState S, float4 Location, out uint Status) { Status = 0; return 0; }
+    void GetDimensions(out uint W, out uint H) { W = 0; H = 0; }
+    void GetDimensions(out float W, out float H) { W = 0; H = 0; }
+};
+struct _UE_BAB
+{
+    uint Load(uint A) { return 0; }
+    uint2 Load2(uint A) { return 0; }
+    uint3 Load3(uint A) { return 0; }
+    uint4 Load4(uint A) { return 0; }
+};
+#define Texture1D _UE_Tex
+#define Texture2D _UE_Tex
+#define Texture2DMS _UE_Tex
+#define Texture2DArray _UE_Tex
+#define Texture3D _UE_Tex
+#define TextureCube _UE_Tex
+#define TextureCubeArray _UE_Tex
+#define RWTexture2D _UE_Tex
+#define RWTexture3D _UE_Tex
+#define ByteAddressBuffer _UE_BAB
+#define RWByteAddressBuffer _UE_BAB
+struct _UE_RTAS { uint _d; };
+#define RaytracingAccelerationStructure _UE_RTAS
+float  modf(float  x, out float  ip) { ip = trunc(x); return x - ip; }
+float2 modf(float2 x, out float2 ip) { ip = trunc(x); return x - ip; }
+float3 modf(float3 x, out float3 ip) { ip = trunc(x); return x - ip; }
+float4 modf(float4 x, out float4 ip) { ip = trunc(x); return x - ip; }

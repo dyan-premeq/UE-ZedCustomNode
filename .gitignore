@@ -1,0 +1,22 @@
+# Unreal Engine build outputs
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.pdb
+*.obj
+*.exp
+*.lib
+*.dll
+*.modules
+*.target
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.sln
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+#pragma once
+struct FInstancedViewUniformShaderParameters {
+    uint StereoPassIndex[2];
+};
+static FInstancedViewUniformShaderParameters InstancedView;
+

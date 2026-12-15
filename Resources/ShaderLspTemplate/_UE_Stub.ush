@@ -1,0 +1,213 @@
+#pragma once
+#include "/Engine/Private/Common.ush"
+#include "/Engine/Private/WorldSpaceMath.ush"
+
+#ifndef NUM_TEX_COORD_INTERPOLATORS
+#define NUM_TEX_COORD_INTERPOLATORS 4
+#endif
+
+// SceneTextureId constants matching UE 5.8.4 MaterialTemplate.ush (ESceneTextureId)
+#define PPI_SceneColor 0
+#define PPI_SceneDepth 1
+#define PPI_DiffuseColor 2
+#define PPI_SpecularColor 3
+#define PPI_SubsurfaceColor 4
+#define PPI_BaseColor 5
+#define PPI_Specular 6
+#define PPI_Metallic 7
+#define PPI_WorldNormal 8
+#define PPI_SeparateTranslucency 9
+#define PPI_Opacity 10
+#define PPI_Roughness 11
+#define PPI_MaterialAO 12
+#define PPI_CustomDepth 13
+#define PPI_PostProcessInput0 14
+#define PPI_PostProcessInput1 15
+#define PPI_PostProcessInput2 16
+#define PPI_PostProcessInput3 17
+#define PPI_PostProcessInput4 18
+#define PPI_PostProcessInput5 19
+#define PPI_PostProcessInput6 20
+#define PPI_DecalMask 21
+#define PPI_ShadingModelColor 22
+#define PPI_ShadingModelID 23
+#define PPI_AmbientOcclusion 24
+#define PPI_CustomStencil 25
+#define PPI_StoredBaseColor 26
+#define PPI_StoredSpecular 27
+#define PPI_Velocity 28
+#define PPI_WorldTangent 29
+#define PPI_Anisotropy 30
+#define PPI_IsFirstPerson 31
+
+struct FMaterialAttributes
+{
+    half3 BaseColor;
+    half Metallic;
+    half Specular;
+    half Roughness;
+    half Anisotropy;
+    half3 EmissiveColor;
+    half Opacity;
+    half OpacityMask;
+    half3 Normal;
+    half3 Tangent;
+    float3 WorldPositionOffset;
+    half3 SubsurfaceColor;
+    float ClearCoat;
+    float ClearCoatRoughness;
+    half AmbientOcclusion;
+    half2 Refraction;
+    float PixelDepthOffset;
+    uint ShadingModel;
+};
+
+struct FMaterialParticleParameters
+{
+    half RelativeTime;
+    half MotionBlurFade;
+    half Random;
+    half4 Velocity;
+    half4 Color;
+    float4 TranslatedWorldPositionAndSize;
+    float4 PrevTranslatedWorldPositionAndSize;
+    FWSVector3 WorldPosition;
+    FWSVector3 PrevWorldPosition;
+    half4 MacroUV;
+    half4 DynamicParameter;
+    FDFMatrix ParticleToWorld;
+    FDFInverseMatrix WorldToParticle;
+    float2 Size;
+    float SpriteRotation;
+};
+
+struct FMaterialLWCData
+{
+    FWSVector3 AbsoluteWorldPosition;
+    FWSVector3 WorldPosition_NoOffsets;
+    FWSMatrix LocalToWorld;
+    FWSInverseMatrix WorldToLocal;
+    FWSMatrix PreviousLocalToWorld;
+    FWSInverseMatrix PreviousWorldToLocal;
+    FWSMatrix InstanceToWorld;
+    FWSInverseMatrix WorldToInstance;
+    FWSMatrix PreviousInstanceToWorld;
+    FWSVector3 ObjectWorldPosition;
+    FWSVector3 ActorWorldPosition;
+    FWSMatrix ParticleToWorld;
+    FWSInverseMatrix WorldToParticle;
+    FWSVector3 ParticleWorldPosition;
+    FWSVector3 PrevParticleWorldPosition;
+    FWSVector3 PreViewTranslation;
+    FWSVector3 PrevPreViewTranslation;
+    FWSVector3 WorldViewOrigin;
+    FWSVector3 PrevWorldViewOrigin;
+    FWSVector3 WorldCameraOrigin;
+    FWSVector3 PrevWorldCameraOrigin;
+};
+
+struct FPixelMaterialInputs
+{
+    half3 EmissiveColor;
+    half Opacity;
+    half OpacityMask;
+    half3 BaseColor;
+    half Metallic;
+    half Specular;
+    half Roughness;
+    half Anisotropy;
+    half3 Normal;
+    half3 Tangent;
+    half4 Subsurface;
+    half AmbientOcclusion;
+    half3 Refraction;
+    float PixelDepthOffset;
+    uint ShadingModel;
+    float Displacement;
+    half CustomData0;
+    half CustomData1;
+};
+
+struct FMaterialPixelParameters
+{
+    float2 TexCoords[NUM_TEX_COORD_INTERPOLATORS];
+    half4 VertexColor;
+    half3 WorldNormal;
+    half3 NormalDistribution;
+    half3 WorldTangent;
+    half3 ReflectionVector;
+    float3 CameraVector;
+    half3 LightVector;
+    float4 SvPosition;
+    float4 ScreenPosition;
+    float2 ViewBufferUV;
+    half UnMirrored;
+    half TwoSidedSign;
+    half3x3 TangentToWorld;
+    FDFVector3 AbsoluteWorldPosition;
+    float3 WorldPosition_CamRelative;
+    FDFVector3 WorldPosition_NoOffsets;
+    float3 WorldPosition_NoOffsets_CamRelative;
+    half3 LightingPositionOffset;
+    float3 WorldPosition_DDX;
+    float3 WorldPosition_DDY;
+    float3 WorldGeoNormal_DDX;
+    float3 WorldGeoNormal_DDY;
+    float4 VertexColor_DDX;
+    float4 VertexColor_DDY;
+    float4 ScreenPosition_DDX;
+    float4 ScreenPosition_DDY;
+    float2 TexCoords_DDX[NUM_TEX_COORD_INTERPOLATORS];
+    float2 TexCoords_DDY[NUM_TEX_COORD_INTERPOLATORS];
+    float AOMaterialMask;
+    half PerInstanceRandom;
+    uint PrimitiveId;
+    FMaterialParticleParameters Particle;
+    FMaterialAttributes MaterialAttributes;
+    FMaterialLWCData LWCData;
+};
+
+struct FMaterialVertexParameters
+{
+    float3 WorldPosition;
+    float3 PositionPrimitiveSpace;
+    float3 PositionInstanceSpace;
+    half3x3 TangentToWorld;
+    float PerInstanceRandom;
+    FDFMatrix InstanceLocalToWorld;
+    FDFInverseMatrix InstanceWorldToLocal;
+    float4 PerInstanceParams;
+    uint InstanceId;
+    uint InstanceOffset;
+    FDFMatrix PrevFrameLocalToWorld;
+    float3 PreSkinnedPosition;
+    float3 PreSkinnedNormal;
+    half4 VertexColor;
+    float2 TexCoords[NUM_TEX_COORD_INTERPOLATORS];
+    FMaterialParticleParameters Particle;
+    FMaterialAttributes MaterialAttributes;
+    uint PrimitiveId;
+    bool bEvaluateWorldPositionOffset;
+    FMaterialLWCData LWCData;
+    MaterialFloat3 WorldPositionOffset;
+};
+
+FWSVector3 GetWorldPosition(FMaterialPixelParameters Parameters) { return Parameters.LWCData.AbsoluteWorldPosition; }
+FWSVector3 GetWorldPosition(FMaterialVertexParameters Parameters) { return Parameters.LWCData.AbsoluteWorldPosition; }
+
+float3 GetTranslatedWorldPosition(FMaterialPixelParameters Parameters) { return Parameters.WorldPosition_CamRelative; }
+float3 GetTranslatedWorldPosition(FMaterialVertexParameters Parameters) { return Parameters.WorldPosition; }
+
+float4 GetScreenPosition(FMaterialPixelParameters Parameters) { return Parameters.ScreenPosition; }
+float4 GetScreenPosition(FMaterialVertexParameters Parameters) { return mul(float4(Parameters.WorldPosition, 1.0f), ResolvedView.TranslatedWorldToClip); }
+
+float2 GetSceneTextureUV(FMaterialPixelParameters Parameters) { return SvPositionToBufferUV(Parameters.SvPosition); }
+float2 GetSceneTextureUV(FMaterialVertexParameters Parameters) { return ScreenAlignedPosition(GetScreenPosition(Parameters)); }
+
+float2 GetViewportUV(FMaterialPixelParameters Parameters) { return SvPositionToViewportUV(Parameters.SvPosition); }
+float2 GetViewportUV(FMaterialVertexParameters Parameters) { return BufferUVToViewportUV(GetSceneTextureUV(Parameters)); }
+
+float2 GetPixelPosition(FMaterialPixelParameters Parameters) { return Parameters.SvPosition.xy - ResolvedView.ViewRectMin.xy; }
+float2 GetPixelPosition(FMaterialVertexParameters Parameters) { return GetViewportUV(Parameters) * View.ViewSizeAndInvSize.xy; }
+
+float4 SceneTextureLookup(float2 UV, int SceneTextureIndex, bool bFiltered) { return float4(0, 0, 0, 1); }
