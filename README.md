@@ -1,5 +1,7 @@
 # ZedCustomNode (Unreal Engine 5.8+ Editor Plugin)
 
+[中文文档](README_zh.md)
+
 Edit Unreal Material **Custom Nodes** directly in **Zed** with full `clangd` HLSL intelligence (go-to-definition across drives, `View` / `FMaterialPixelParameters` completion, zero spurious errors) and **live `Ctrl+S` sync** back to Unreal Editor.
 
 ## Features
