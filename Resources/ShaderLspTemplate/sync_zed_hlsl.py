@@ -17,7 +17,6 @@ except ImportError:  # pragma: no cover - Windows-only helper
 
 BEGIN_MARKER = "# BEGIN_UE_HLSL_MANAGED"
 END_MARKER = "# END_UE_HLSL_MANAGED"
-DEFAULT_ENGINE_FALLBACK = Path(r"D:\UnrealEngine")
 UE_BUILDS_REG_PATH = r"Software\Epic Games\Unreal Engine\Builds"
 
 
@@ -68,8 +67,9 @@ def resolve_engine_root(project_root: Path, engine_override: str | None) -> Path
             except OSError:
                 continue
 
-    if DEFAULT_ENGINE_FALLBACK.is_dir():
-        return DEFAULT_ENGINE_FALLBACK.resolve()
+    env_root = os.environ.get("UE_ROOT", "").strip()
+    if env_root and Path(env_root).is_dir():
+        return Path(env_root).resolve()
 
     raise FileNotFoundError(
         f"Unable to locate Unreal Engine root (association={association!r}). "

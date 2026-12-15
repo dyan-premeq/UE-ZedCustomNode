@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import socket
 import sys
 import time
@@ -15,7 +16,6 @@ try:
 except ImportError:  # pragma: no cover - Windows-only helper
     winreg = None  # type: ignore[assignment]
 
-DEFAULT_ENGINE_FALLBACK = Path(r"D:\UnrealEngine")
 UE_BUILDS_REG_PATH = r"Software\Epic Games\Unreal Engine\Builds"
 DISCOVERY_TIMEOUT_SECONDS = 3.0
 POLL_INTERVAL_SECONDS = 0.1
@@ -62,8 +62,9 @@ def resolve_engine_root(project_root: Path, engine_override: str | None) -> Path
             except OSError:
                 continue
 
-    if DEFAULT_ENGINE_FALLBACK.is_dir():
-        return DEFAULT_ENGINE_FALLBACK.resolve()
+    env_root = os.environ.get("UE_ROOT", "").strip()
+    if env_root and Path(env_root).is_dir():
+        return Path(env_root).resolve()
 
     raise FileNotFoundError(
         f"Unable to locate Unreal Engine root (association={association!r}). "

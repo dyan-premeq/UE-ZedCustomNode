@@ -11,6 +11,10 @@ DerivedDataCache/
 *.modules
 *.target
 
+# Python
+__pycache__/
+*.pyc
+
 # IDE / OS
 .vs/
 .vscode/
