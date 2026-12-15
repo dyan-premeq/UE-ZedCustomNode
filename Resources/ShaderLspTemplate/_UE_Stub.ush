@@ -6,6 +6,10 @@
 #define NUM_TEX_COORD_INTERPOLATORS 4
 #endif
 
+#ifndef NUM_CUSTOM_PRIMITIVE_DATA
+#define NUM_CUSTOM_PRIMITIVE_DATA 9u
+#endif
+
 // SceneTextureId constants matching UE 5.8.4 MaterialTemplate.ush (ESceneTextureId)
 #define PPI_SceneColor 0
 #define PPI_SceneDepth 1
@@ -211,3 +215,160 @@ float2 GetPixelPosition(FMaterialPixelParameters Parameters) { return Parameters
 float2 GetPixelPosition(FMaterialVertexParameters Parameters) { return GetViewportUV(Parameters) * View.ViewSizeAndInvSize.xy; }
 
 float4 SceneTextureLookup(float2 UV, int SceneTextureIndex, bool bFiltered) { return float4(0, 0, 0, 1); }
+
+// Primitive scene data matching UE 5.8.4 SceneData.ush
+struct FPrimitiveSceneData
+{
+    uint Flags;
+    uint VisibilityFlags;
+    int InstanceSceneDataOffset;
+    int NumInstanceSceneDataEntries;
+    int PersistentPrimitiveIndex;
+    uint SingleCaptureIndex;
+    float3 PositionHigh;
+    uint PrimitiveComponentId;
+    FDFMatrix LocalToWorld;
+    FDFInverseMatrix WorldToLocal;
+    FDFMatrix PreviousLocalToWorld;
+    FDFInverseMatrix PreviousWorldToLocal;
+    float4x4 WorldToPreviousWorld;
+    float3 InvNonUniformScale;
+    float ObjectBoundsX;
+    FDFVector3 ObjectWorldPosition;
+    FDFVector3 ActorWorldPosition;
+    float MinMaterialDisplacement;
+    float MaxMaterialDisplacement;
+    FLWCVector3 ObjectWorldPositionTO;
+    FLWCVector3 ActorWorldPositionTO;
+    float ObjectRadius;
+    uint LightmapUVIndex;
+    float3 ObjectOrientation;
+    uint LightmapDataIndex;
+    float4 NonUniformScale;
+    float3 PreSkinnedLocalBoundsMin;
+    uint NaniteResourceID;
+    float3 PreSkinnedLocalBoundsMax;
+    uint NaniteHierarchyOffset;
+    uint NaniteAssemblyTransformOffset;
+    uint NaniteAssemblyTransformCount;
+    float3 LocalObjectBoundsMin;
+    float ObjectBoundsY;
+    float3 LocalObjectBoundsMax;
+    float ObjectBoundsZ;
+    uint InstancePayloadDataOffset;
+    uint InstancePayloadDataStride;
+    uint InstancePayloadExtensionSize;
+    float3 InstanceLocalBoundsCenter;
+    float3 InstanceLocalBoundsExtent;
+    float3 WireframeColor;
+    float3 PrimitiveColor;
+    uint PackedNaniteFlags;
+    float2 InstanceDrawDistanceMinMaxSquared;
+    float InstanceWPODisableDistanceSquared;
+    uint NaniteRayTracingDataOffset;
+    float MaxWPOExtent;
+    uint CustomStencilValueAndMask;
+    float PixelProgrammableDistanceSquared;
+    float MaterialDisplacementFadeOutSize;
+    uint2 MeshPaintTextureDescriptor;
+    uint MaterialCacheDescriptor;
+    float4 CustomPrimitiveData[NUM_CUSTOM_PRIMITIVE_DATA];
+    float AnimationMinScreenSize;
+    float2 InstancingFadeOutParams;
+};
+
+FPrimitiveSceneData GetPrimitiveData(uint PrimitiveId) { FPrimitiveSceneData R; return R; }
+FPrimitiveSceneData GetPrimitiveData(FMaterialPixelParameters Parameters) { FPrimitiveSceneData R; return R; }
+FPrimitiveSceneData GetPrimitiveData(FMaterialVertexParameters Parameters) { FPrimitiveSceneData R; return R; }
+FPrimitiveSceneData GetPrimitiveDataFromUniformBuffer() { FPrimitiveSceneData R; return R; }
+
+// Local / World / Instance / View LWC transform helpers (UE 5.8.4 MaterialTemplate.ush)
+FWSMatrix GetLocalToWorld(FMaterialPixelParameters Parameters) { return Parameters.LWCData.LocalToWorld; }
+FWSMatrix GetLocalToWorld(FMaterialVertexParameters Parameters) { return Parameters.LWCData.LocalToWorld; }
+FDFMatrix GetLocalToWorldDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).LocalToWorld; }
+FDFMatrix GetLocalToWorldDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).LocalToWorld; }
+MaterialFloat3x3 GetLocalToWorld3x3(FMaterialPixelParameters Parameters) { return DFToFloat3x3(GetPrimitiveData(Parameters).LocalToWorld); }
+MaterialFloat3x3 GetLocalToWorld3x3(FMaterialVertexParameters Parameters) { return DFToFloat3x3(GetPrimitiveData(Parameters).LocalToWorld); }
+MaterialFloat3x3 GetLocalToWorld3x3() { return DFToFloat3x3(GetPrimitiveDataFromUniformBuffer().LocalToWorld); }
+MaterialFloat3x3 GetPreviousLocalToWorld3x3(FMaterialVertexParameters Parameters) { return DFToFloat3x3(GetPrimitiveData(Parameters).PreviousLocalToWorld); }
+
+FWSInverseMatrix GetWorldToLocal(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldToLocal; }
+FWSInverseMatrix GetWorldToLocal(FMaterialVertexParameters Parameters) { return Parameters.LWCData.WorldToLocal; }
+FDFInverseMatrix GetWorldToLocalDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).WorldToLocal; }
+FDFInverseMatrix GetWorldToLocalDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).WorldToLocal; }
+
+FWSMatrix GetPrevLocalToWorld(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PreviousLocalToWorld; }
+FWSMatrix GetPrevLocalToWorld(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PreviousLocalToWorld; }
+FDFMatrix GetPrevLocalToWorldDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).PreviousLocalToWorld; }
+FDFMatrix GetPrevLocalToWorldDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).PreviousLocalToWorld; }
+
+FWSInverseMatrix GetPrevWorldToLocal(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PreviousWorldToLocal; }
+FWSInverseMatrix GetPrevWorldToLocal(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PreviousWorldToLocal; }
+FDFInverseMatrix GetPrevWorldToLocalDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).PreviousWorldToLocal; }
+FDFInverseMatrix GetPrevWorldToLocalDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).PreviousWorldToLocal; }
+
+FWSMatrix GetInstanceToWorld(FMaterialPixelParameters Parameters) { return Parameters.LWCData.InstanceToWorld; }
+FWSMatrix GetInstanceToWorld(FMaterialVertexParameters Parameters) { return Parameters.LWCData.InstanceToWorld; }
+FDFMatrix GetInstanceToWorldDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).LocalToWorld; }
+FDFMatrix GetInstanceToWorldDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).LocalToWorld; }
+FWSInverseMatrix GetWorldToInstance(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldToInstance; }
+FWSInverseMatrix GetWorldToInstance(FMaterialVertexParameters Parameters) { return Parameters.LWCData.WorldToInstance; }
+FDFInverseMatrix GetWorldToInstanceDF(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).WorldToLocal; }
+FDFInverseMatrix GetWorldToInstanceDF(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).WorldToLocal; }
+FWSMatrix GetPrevInstanceToWorld(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PreviousInstanceToWorld; }
+FWSMatrix GetPrevInstanceToWorld(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PreviousInstanceToWorld; }
+
+FWSMatrix GetParticleToWorld(FMaterialPixelParameters Parameters) { return Parameters.LWCData.ParticleToWorld; }
+FWSMatrix GetParticleToWorld(FMaterialVertexParameters Parameters) { return Parameters.LWCData.ParticleToWorld; }
+FWSInverseMatrix GetWorldToParticle(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldToParticle; }
+FWSInverseMatrix GetWorldToParticle(FMaterialVertexParameters Parameters) { return Parameters.LWCData.WorldToParticle; }
+
+FWSVector3 GetPreViewTranslation(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PreViewTranslation; }
+FWSVector3 GetPreViewTranslation(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PreViewTranslation; }
+FWSVector3 GetPrevPreViewTranslation(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PrevPreViewTranslation; }
+FWSVector3 GetPrevPreViewTranslation(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PrevPreViewTranslation; }
+FWSVector3 GetWorldViewOrigin(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldViewOrigin; }
+FWSVector3 GetWorldViewOrigin(FMaterialVertexParameters Parameters) { return Parameters.LWCData.WorldViewOrigin; }
+FWSVector3 GetPrevWorldViewOrigin(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PrevWorldViewOrigin; }
+FWSVector3 GetPrevWorldViewOrigin(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PrevWorldViewOrigin; }
+FWSVector3 GetWorldCameraOrigin(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldCameraOrigin; }
+FWSVector3 GetWorldCameraOrigin(FMaterialVertexParameters Parameters) { return Parameters.LWCData.WorldCameraOrigin; }
+FWSVector3 GetPrevWorldCameraOrigin(FMaterialPixelParameters Parameters) { return Parameters.LWCData.PrevWorldCameraOrigin; }
+FWSVector3 GetPrevWorldCameraOrigin(FMaterialVertexParameters Parameters) { return Parameters.LWCData.PrevWorldCameraOrigin; }
+
+FWSVector3 GetWorldPosition_NoMaterialOffsets(FMaterialPixelParameters Parameters) { return Parameters.LWCData.WorldPosition_NoOffsets; }
+float3 GetTranslatedWorldPosition_NoMaterialOffsets(FMaterialPixelParameters Parameters) { return Parameters.WorldPosition_NoOffsets_CamRelative; }
+float3 GetPositionPrimitiveSpace(FMaterialPixelParameters Parameters) { return WSMultiplyDemote(GetWorldPosition(Parameters), GetWorldToLocal(Parameters)); }
+float3 GetPositionPrimitiveSpace(FMaterialVertexParameters Parameters) { return Parameters.PositionPrimitiveSpace; }
+float3 GetPositionInstanceSpace(FMaterialPixelParameters Parameters) { return WSMultiplyDemote(GetWorldPosition(Parameters), GetWorldToInstance(Parameters)); }
+float3 GetPositionInstanceSpace(FMaterialVertexParameters Parameters) { return Parameters.PositionInstanceSpace; }
+float GetPixelDepth(FMaterialPixelParameters Parameters) { return Parameters.ScreenPosition.w; }
+float GetPixelDepth(FMaterialVertexParameters Parameters) { return GetScreenPosition(Parameters).w; }
+
+FWSVector3 GetObjectWorldPosition(FMaterialPixelParameters Parameters) { return Parameters.LWCData.ObjectWorldPosition; }
+FWSVector3 GetObjectWorldPosition(FMaterialVertexParameters Parameters) { return Parameters.LWCData.ObjectWorldPosition; }
+float3 GetObjectTranslatedWorldPosition(FMaterialPixelParameters Parameters) { return DFFastToTranslatedWorld(GetPrimitiveData(Parameters).ObjectWorldPosition, ResolvedView.PreViewTranslation); }
+float3 GetObjectTranslatedWorldPosition(FMaterialVertexParameters Parameters) { return DFFastToTranslatedWorld(GetPrimitiveData(Parameters).ObjectWorldPosition, ResolvedView.PreViewTranslation); }
+FWSVector3 GetActorWorldPosition(FMaterialPixelParameters Parameters) { return Parameters.LWCData.ActorWorldPosition; }
+FWSVector3 GetActorWorldPosition(FMaterialVertexParameters Parameters) { return Parameters.LWCData.ActorWorldPosition; }
+float3 GetObjectOrientation(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).ObjectOrientation; }
+float3 GetObjectOrientation(FMaterialVertexParameters Parameters) { return GetPrimitiveData(Parameters).ObjectOrientation; }
+float3 GetObjectBounds(FMaterialPixelParameters Parameters) { FPrimitiveSceneData P = GetPrimitiveData(Parameters); return float3(P.ObjectBoundsX, P.ObjectBoundsY, P.ObjectBoundsZ); }
+float GetObjectRadius(FMaterialPixelParameters Parameters) { return GetPrimitiveData(Parameters).ObjectRadius; }
+
+MaterialFloat3 TransformLocalVectorToWorld(FMaterialPixelParameters Parameters, MaterialFloat3 InLocalVector) { return mul(InLocalVector, GetLocalToWorld3x3(Parameters)); }
+MaterialFloat3 TransformLocalVectorToWorld(FMaterialVertexParameters Parameters, MaterialFloat3 InLocalVector) { return mul(InLocalVector, GetLocalToWorld3x3(Parameters)); }
+FWSVector3 TransformLocalPositionToWorld(FMaterialPixelParameters Parameters, float3 InLocalPosition) { return WSMultiply(InLocalPosition, GetLocalToWorld(Parameters)); }
+FWSVector3 TransformLocalPositionToWorld(FMaterialVertexParameters Parameters, float3 InLocalPosition) { return WSMultiply(InLocalPosition, GetLocalToWorld(Parameters)); }
+MaterialFloat3 TransformTangentVectorToView(FMaterialPixelParameters Parameters, MaterialFloat3 InTangentVector) { return mul(mul(InTangentVector, Parameters.TangentToWorld), (MaterialFloat3x3)ResolvedView.TranslatedWorldToView); }
+
+float GetPerInstanceCustomData(FMaterialPixelParameters Parameters, int Index, float DefaultValue) { return DefaultValue; }
+float GetPerInstanceCustomData(FMaterialVertexParameters Parameters, int Index, float DefaultValue) { return DefaultValue; }
+MaterialFloat3 GetPerInstanceCustomData3Vector(FMaterialPixelParameters Parameters, int Index, MaterialFloat3 DefaultValue) { return DefaultValue; }
+MaterialFloat3 GetPerInstanceCustomData3Vector(FMaterialVertexParameters Parameters, int Index, MaterialFloat3 DefaultValue) { return DefaultValue; }
+
+float4 GetSceneTextureViewSize(const uint SceneTextureId) { return ResolvedView.ViewSizeAndInvSize; }
+float4 GetSceneTextureBufferSize(const uint SceneTextureId) { return ResolvedView.BufferSizeAndInvSize; }
+float4 GetSceneTextureUVMinMax(const uint SceneTextureId) { return float4(0, 0, 1, 1); }
+MaterialFloat2 GetDefaultSceneTextureUV(FMaterialPixelParameters Parameters, const uint SceneTextureId) { return GetSceneTextureUV(Parameters); }
+MaterialFloat2 GetDefaultSceneTextureUV(FMaterialVertexParameters Parameters, const uint SceneTextureId) { return GetSceneTextureUV(Parameters); }

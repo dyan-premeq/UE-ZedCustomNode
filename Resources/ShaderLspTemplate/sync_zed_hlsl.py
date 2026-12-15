@@ -173,6 +173,7 @@ def render_managed_clangd_block(
         "    - -DWORKING_COLOR_SPACE_IS_SRGB=1",
         "    - -DWSVECTOR_IS_TILEOFFSET=1",
         "    - -Wno-deprecated-declarations",
+        "    - -Wno-deprecated-builtins",
         "    - -Wno-pragma-once-outside-header",
         "Diagnostics:",
         "  UnusedIncludes: None",

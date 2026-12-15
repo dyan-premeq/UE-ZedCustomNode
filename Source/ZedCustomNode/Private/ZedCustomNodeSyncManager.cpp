@@ -238,6 +238,7 @@ void FZedCustomNodeSyncManager::EnsureProjectShaderLspBootstrapped()
 	ClangdLines.Add(TEXT("    - -std=hlsl202x"));
 	ClangdLines.Add(TEXT("    - -ferror-limit=0"));
 	ClangdLines.Add(TEXT("    - -Wno-deprecated-declarations"));
+	ClangdLines.Add(TEXT("    - -Wno-deprecated-builtins"));
 	ClangdLines.Add(TEXT("    - -Wno-pragma-once-outside-header"));
 	ClangdLines.Add(TEXT("    - -ivfsoverlay"));
 	ClangdLines.Add(FString::Printf(TEXT("    - \"%s\""), *VfsPath));
