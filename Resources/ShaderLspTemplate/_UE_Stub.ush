@@ -372,3 +372,11 @@ float4 GetSceneTextureBufferSize(const uint SceneTextureId) { return ResolvedVie
 float4 GetSceneTextureUVMinMax(const uint SceneTextureId) { return float4(0, 0, 1, 1); }
 MaterialFloat2 GetDefaultSceneTextureUV(FMaterialPixelParameters Parameters, const uint SceneTextureId) { return GetSceneTextureUV(Parameters); }
 MaterialFloat2 GetDefaultSceneTextureUV(FMaterialVertexParameters Parameters, const uint SceneTextureId) { return GetSceneTextureUV(Parameters); }
+
+// Global Distance Field helpers (UE 5.8.4 DistanceField/GlobalDistanceFieldShared.ush)
+float GetDistanceToNearestSurfaceGlobal(float3 TranslatedWorldPosition) { return 0.0f; }
+float GetDistanceToNearestSurfaceGlobal(FDFVector3 WorldPosition) { return 0.0f; }
+float GetDistanceToNearestSurfaceGlobal(FLWCVector3 WorldPosition) { return 0.0f; }
+float3 GetDistanceFieldGradientGlobal(float3 TranslatedWorldPosition) { return float3(0.0f, 0.0f, 1.0f); }
+float3 GetDistanceFieldGradientGlobal(FDFVector3 WorldPosition) { return float3(0.0f, 0.0f, 1.0f); }
+float3 GetDistanceFieldGradientGlobal(FLWCVector3 WorldPosition) { return float3(0.0f, 0.0f, 1.0f); }
